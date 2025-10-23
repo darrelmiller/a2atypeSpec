@@ -1,0 +1,7 @@
+emit:
+  - "@typespec/json-schema"
+options:
+  "@typespec/json-schema":
+    emitAllModels: true
+    file-type: "json"
+    bundleId: "jsonrpc-schemas.json"

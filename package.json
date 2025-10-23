@@ -1,0 +1,19 @@
+{
+  "name": "a2atypespec",
+  "version": "1.0.0",
+  "description": "1. Install TypeSpec CLI:\r    ```pwsh\r    npm install -g @typespec/cli\r    ```\r 2. Install OpenAPI emitter:\r    ```pwsh\r    npm install @typespec/openapi3\r    ```\r 3. Build the spec:\r    ```pwsh\r    tsp compile\r    ```",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@typespec/http": "^1.5.0",
+    "@typespec/json-schema": "^1.5.0",
+    "@typespec/openapi3": "^1.5.0",
+    "@typespec/protobuf": "^0.75.0",
+    "@typespec/rest": "^0.75.0"
+  }
+}

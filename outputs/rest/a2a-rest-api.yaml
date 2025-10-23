@@ -1,0 +1,590 @@
+openapi: 3.0.0
+info:
+  title: (title)
+  version: 0.0.0
+tags: []
+paths:
+  /v1/card:
+    get:
+      operationId: getAgentCard
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/A2AModel.AgentCard'
+                  - $ref: '#/components/schemas/ErrorResponse'
+  /v1/message:send:
+    post:
+      operationId: sendMessage
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/SendMessageResponse'
+                  - $ref: '#/components/schemas/ErrorResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+  /v1/message:stream:
+    post:
+      operationId: streamMessage
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/StreamingTaskResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+  /v1/tasks:
+    get:
+      operationId: listTasks
+      parameters:
+        - name: context_id
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/A2AModel.TaskState'
+          explode: false
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+        - name: page_token
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: history_length
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+        - name: last_updated_after
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+          explode: false
+        - name: include_artifacts
+          in: query
+          required: false
+          schema:
+            type: boolean
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/A2AModel.TaskListResponse'
+                  - $ref: '#/components/schemas/ErrorResponse'
+  /v1/tasks/{id}:
+    get:
+      operationId: getTask
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: history_length
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/A2AModel.Task'
+                  - $ref: '#/components/schemas/ErrorResponse'
+  /v1/tasks/{id}:cancel:
+    post:
+      operationId: cancelTask
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: '#/components/schemas/A2AModel.Task'
+                  - $ref: '#/components/schemas/ErrorResponse'
+  /v1/tasks/{id}:resubscribe:
+    post:
+      operationId: resubscribeToTask
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/StreamingTaskResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    A2AError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: {}
+    A2AModel.AgentCapabilities:
+      type: object
+      required:
+        - streaming
+        - push_notifications
+        - state_transition_history
+      properties:
+        streaming:
+          type: boolean
+        push_notifications:
+          type: boolean
+        state_transition_history:
+          type: boolean
+    A2AModel.AgentCard:
+      type: object
+      required:
+        - protocol_version
+        - name
+        - description
+        - url
+        - provider
+        - version
+        - capabilities
+      properties:
+        protocol_version:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        preferred_transport:
+          type: string
+        additional_interfaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.AgentInterface'
+        provider:
+          $ref: '#/components/schemas/A2AModel.AgentProvider'
+        version:
+          type: string
+        documentation_url:
+          type: string
+        capabilities:
+          $ref: '#/components/schemas/A2AModel.AgentCapabilities'
+        default_input_modes:
+          type: array
+          items:
+            type: string
+        default_output_modes:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.AgentSkill'
+        supports_authenticated_extended_card:
+          type: boolean
+        icon_url:
+          type: string
+    A2AModel.AgentInterface:
+      type: object
+      required:
+        - url
+        - transport
+      properties:
+        url:
+          type: string
+        transport:
+          type: string
+    A2AModel.AgentProvider:
+      type: object
+      required:
+        - url
+        - organization
+      properties:
+        url:
+          type: string
+        organization:
+          type: string
+    A2AModel.AgentSkill:
+      type: object
+      required:
+        - id
+        - name
+        - description
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        examples:
+          type: array
+          items:
+            type: string
+        input_modes:
+          type: array
+          items:
+            type: string
+        output_modes:
+          type: array
+          items:
+            type: string
+    A2AModel.Artifact:
+      type: object
+      required:
+        - artifact_id
+        - name
+        - parts
+      properties:
+        artifact_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        name:
+          type: string
+        description:
+          type: string
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.Part'
+        metadata:
+          type: object
+          additionalProperties: {}
+        extensions:
+          type: array
+          items:
+            type: string
+    A2AModel.DataPart:
+      type: object
+      required:
+        - type
+        - data
+      properties:
+        type:
+          type: string
+          enum:
+            - data
+        data:
+          type: object
+          additionalProperties: {}
+      allOf:
+        - $ref: '#/components/schemas/A2AModel.Part'
+    A2AModel.FilePart:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum:
+            - file
+        file_with_uri:
+          type: string
+        file_with_bytes:
+          type: string
+          format: byte
+        mime_type:
+          type: string
+        name:
+          type: string
+      allOf:
+        - $ref: '#/components/schemas/A2AModel.Part'
+    A2AModel.Message:
+      type: object
+      required:
+        - message_id
+        - role
+        - parts
+      properties:
+        message_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        context_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        task_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        role:
+          $ref: '#/components/schemas/A2AModel.Role'
+        parts:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.Part'
+        metadata:
+          type: object
+          additionalProperties: {}
+        extensions:
+          type: array
+          items:
+            type: string
+        reference_task_ids:
+          type: array
+          items:
+            type: string
+    A2AModel.MessageSendConfiguration:
+      type: object
+      properties:
+        accepted_output_modes:
+          type: array
+          items:
+            type: string
+        history_length:
+          type: integer
+          format: int32
+        blocking:
+          type: boolean
+    A2AModel.Part:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: {}
+      discriminator:
+        propertyName: type
+        mapping:
+          text: '#/components/schemas/A2AModel.TextPart'
+          file: '#/components/schemas/A2AModel.FilePart'
+          data: '#/components/schemas/A2AModel.DataPart'
+    A2AModel.Role:
+      type: string
+      enum:
+        - user
+        - agent
+    A2AModel.Task:
+      type: object
+      required:
+        - id
+        - context_id
+        - status
+      properties:
+        id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        context_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        status:
+          $ref: '#/components/schemas/A2AModel.TaskStatus'
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.Artifact'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.Message'
+        metadata:
+          type: object
+          additionalProperties: {}
+    A2AModel.TaskArtifactUpdateEvent:
+      type: object
+      required:
+        - task_id
+        - context_id
+        - artifact
+        - append
+        - last_chunk
+      properties:
+        task_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        context_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        artifact:
+          $ref: '#/components/schemas/A2AModel.Artifact'
+        append:
+          type: boolean
+        last_chunk:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: {}
+    A2AModel.TaskListResponse:
+      type: object
+      required:
+        - tasks
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/A2AModel.Task'
+        next_page_token:
+          type: string
+        total_size:
+          type: integer
+          format: int32
+    A2AModel.TaskState:
+      type: string
+      enum:
+        - UNSPECIFIED
+        - SUBMITTED
+        - WORKING
+        - COMPLETED
+        - FAILED
+        - CANCELLED
+        - INPUT_REQUIRED
+        - REJECTED
+        - AUTH_REQUIRED
+    A2AModel.TaskStatus:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          $ref: '#/components/schemas/A2AModel.TaskState'
+        update:
+          $ref: '#/components/schemas/A2AModel.Message'
+        timestamp:
+          type: string
+          format: date-time
+    A2AModel.TaskStatusUpdateEvent:
+      type: object
+      required:
+        - task_id
+        - context_id
+        - status
+        - final
+      properties:
+        task_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        context_id:
+          type: string
+          pattern: ^[a-fA-F0-9-]+$
+        status:
+          $ref: '#/components/schemas/A2AModel.TaskStatus'
+        final:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: {}
+    A2AModel.TextPart:
+      type: object
+      required:
+        - type
+        - text
+      properties:
+        type:
+          type: string
+          enum:
+            - text
+        text:
+          type: string
+      allOf:
+        - $ref: '#/components/schemas/A2AModel.Part'
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: '#/components/schemas/A2AError'
+    SendMessageRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          $ref: '#/components/schemas/A2AModel.Message'
+        configuration:
+          $ref: '#/components/schemas/A2AModel.MessageSendConfiguration'
+        metadata:
+          type: object
+          additionalProperties: {}
+    SendMessageResponse:
+      type: object
+      properties:
+        task:
+          $ref: '#/components/schemas/A2AModel.Task'
+        message:
+          $ref: '#/components/schemas/A2AModel.Message'
+    StreamingTaskResponse:
+      type: object
+      properties:
+        task:
+          $ref: '#/components/schemas/A2AModel.Task'
+        message:
+          $ref: '#/components/schemas/A2AModel.Message'
+        status_update:
+          $ref: '#/components/schemas/A2AModel.TaskStatusUpdateEvent'
+        artifact_update:
+          $ref: '#/components/schemas/A2AModel.TaskArtifactUpdateEvent'

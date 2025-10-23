@@ -1,0 +1,775 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "a2a-jsonrpc-schemas.json",
+    "$defs": {
+        "Task": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Task.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "context_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "status": {
+                    "$ref": "TaskStatus.json"
+                },
+                "artifacts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Artifact.json"
+                    }
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Message.json"
+                    }
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "id",
+                "context_id",
+                "status"
+            ]
+        },
+        "TaskStatus": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskStatus.json",
+            "type": "object",
+            "properties": {
+                "state": {
+                    "$ref": "TaskState.json"
+                },
+                "update": {
+                    "$ref": "Message.json"
+                },
+                "timestamp": {
+                    "type": "string",
+                    "format": "date-time"
+                }
+            },
+            "required": [
+                "state"
+            ]
+        },
+        "TaskState": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskState.json",
+            "type": "string",
+            "enum": [
+                "UNSPECIFIED",
+                "SUBMITTED",
+                "WORKING",
+                "COMPLETED",
+                "FAILED",
+                "CANCELLED",
+                "INPUT_REQUIRED",
+                "REJECTED",
+                "AUTH_REQUIRED"
+            ]
+        },
+        "Message": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Message.json",
+            "type": "object",
+            "properties": {
+                "message_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "context_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "task_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "role": {
+                    "$ref": "Role.json"
+                },
+                "parts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Part.json"
+                    }
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                },
+                "extensions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reference_task_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "message_id",
+                "role",
+                "parts"
+            ]
+        },
+        "Role": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Role.json",
+            "type": "string",
+            "enum": [
+                "user",
+                "agent"
+            ]
+        },
+        "Part": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Part.json",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "RecordUnknown": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "RecordUnknown.json",
+            "type": "object",
+            "properties": {},
+            "unevaluatedProperties": {}
+        },
+        "Artifact": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "Artifact.json",
+            "type": "object",
+            "properties": {
+                "artifact_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "parts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Part.json"
+                    }
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                },
+                "extensions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "artifact_id",
+                "name",
+                "parts"
+            ]
+        },
+        "TaskStatusUpdateEvent": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskStatusUpdateEvent.json",
+            "type": "object",
+            "properties": {
+                "task_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "context_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "status": {
+                    "$ref": "TaskStatus.json"
+                },
+                "final": {
+                    "type": "boolean"
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "task_id",
+                "context_id",
+                "status",
+                "final"
+            ]
+        },
+        "TaskArtifactUpdateEvent": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskArtifactUpdateEvent.json",
+            "type": "object",
+            "properties": {
+                "task_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "context_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "artifact": {
+                    "$ref": "Artifact.json"
+                },
+                "append": {
+                    "type": "boolean"
+                },
+                "last_chunk": {
+                    "type": "boolean"
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "task_id",
+                "context_id",
+                "artifact",
+                "append",
+                "last_chunk"
+            ]
+        },
+        "TextPart": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TextPart.json",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "text"
+                },
+                "text": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type",
+                "text"
+            ],
+            "allOf": [
+                {
+                    "$ref": "Part.json"
+                }
+            ]
+        },
+        "FilePart": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "FilePart.json",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "file"
+                },
+                "file_with_uri": {
+                    "type": "string"
+                },
+                "file_with_bytes": {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                },
+                "mime_type": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "allOf": [
+                {
+                    "$ref": "Part.json"
+                }
+            ]
+        },
+        "DataPart": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "DataPart.json",
+            "type": "object",
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "data"
+                },
+                "data": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "type",
+                "data"
+            ],
+            "allOf": [
+                {
+                    "$ref": "Part.json"
+                }
+            ]
+        },
+        "MessageSendConfiguration": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "MessageSendConfiguration.json",
+            "type": "object",
+            "properties": {
+                "accepted_output_modes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "history_length": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "blocking": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "AgentProvider": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentProvider.json",
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string"
+                },
+                "organization": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "url",
+                "organization"
+            ]
+        },
+        "AgentCapabilities": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentCapabilities.json",
+            "type": "object",
+            "properties": {
+                "streaming": {
+                    "type": "boolean"
+                },
+                "push_notifications": {
+                    "type": "boolean"
+                },
+                "state_transition_history": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "streaming",
+                "push_notifications",
+                "state_transition_history"
+            ]
+        },
+        "AgentSkill": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentSkill.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "examples": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "input_modes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "output_modes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "name",
+                "description"
+            ]
+        },
+        "AgentInterface": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentInterface.json",
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string"
+                },
+                "transport": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "url",
+                "transport"
+            ]
+        },
+        "AgentCard": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "AgentCard.json",
+            "type": "object",
+            "properties": {
+                "protocol_version": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                },
+                "preferred_transport": {
+                    "type": "string"
+                },
+                "additional_interfaces": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "AgentInterface.json"
+                    }
+                },
+                "provider": {
+                    "$ref": "AgentProvider.json"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "documentation_url": {
+                    "type": "string"
+                },
+                "capabilities": {
+                    "$ref": "AgentCapabilities.json"
+                },
+                "default_input_modes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "default_output_modes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "skills": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "AgentSkill.json"
+                    }
+                },
+                "supports_authenticated_extended_card": {
+                    "type": "boolean"
+                },
+                "icon_url": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "protocol_version",
+                "name",
+                "description",
+                "url",
+                "provider",
+                "version",
+                "capabilities"
+            ]
+        },
+        "TaskListFilter": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskListFilter.json",
+            "type": "object",
+            "properties": {
+                "context_id": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9-]+$"
+                },
+                "status": {
+                    "$ref": "TaskState.json"
+                },
+                "page_size": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "default": 50
+                },
+                "page_token": {
+                    "type": "string"
+                },
+                "history_length": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "default": 0
+                },
+                "last_updated_after": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "include_artifacts": {
+                    "type": "boolean",
+                    "default": false
+                }
+            }
+        },
+        "TaskListResponse": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskListResponse.json",
+            "type": "object",
+            "properties": {
+                "tasks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "Task.json"
+                    }
+                },
+                "next_page_token": {
+                    "type": "string"
+                },
+                "total_size": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "tasks"
+            ]
+        },
+        "JsonRpcError": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "JsonRpcError.json",
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                },
+                "message": {
+                    "type": "string"
+                },
+                "data": {}
+            },
+            "required": [
+                "code",
+                "message"
+            ]
+        },
+        "StreamResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "StreamResult.json",
+            "type": "object",
+            "properties": {
+                "task": {
+                    "$ref": "Task.json"
+                },
+                "message": {
+                    "$ref": "Message.json"
+                },
+                "status_update": {
+                    "$ref": "TaskStatusUpdateEvent.json"
+                },
+                "artifact_update": {
+                    "$ref": "TaskArtifactUpdateEvent.json"
+                }
+            }
+        },
+        "MessageSendParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "MessageSendParams.json",
+            "type": "object",
+            "properties": {
+                "message": {
+                    "$ref": "Message.json"
+                },
+                "configuration": {
+                    "$ref": "MessageSendConfiguration.json"
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "message"
+            ]
+        },
+        "MessageStreamParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "MessageStreamParams.json",
+            "type": "object",
+            "properties": {
+                "message": {
+                    "$ref": "Message.json"
+                },
+                "configuration": {
+                    "$ref": "MessageSendConfiguration.json"
+                },
+                "metadata": {
+                    "$ref": "RecordUnknown.json"
+                }
+            },
+            "required": [
+                "message"
+            ]
+        },
+        "TaskGetParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskGetParams.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "history_length": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "TaskCancelParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskCancelParams.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "TaskResubscribeParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskResubscribeParams.json",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id"
+            ]
+        },
+        "TaskListParams": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskListParams.json",
+            "type": "object",
+            "properties": {
+                "context_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "TaskState.json"
+                },
+                "page_size": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "default": 50
+                },
+                "page_token": {
+                    "type": "string"
+                },
+                "history_length": {
+                    "type": "integer",
+                    "minimum": -2147483648,
+                    "maximum": 2147483647,
+                    "default": 0
+                },
+                "last_updated_after": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "include_artifacts": {
+                    "type": "boolean",
+                    "default": false
+                }
+            }
+        },
+        "MessageSendResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "MessageSendResult.json",
+            "type": "object",
+            "properties": {
+                "task": {
+                    "$ref": "Task.json"
+                },
+                "message": {
+                    "$ref": "Message.json"
+                }
+            }
+        },
+        "TaskListResult": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TaskListResult.json",
+            "type": "object",
+            "properties": {},
+            "allOf": [
+                {
+                    "$ref": "TaskListResponse.json"
+                }
+            ]
+        }
+    }
+}

@@ -1,5 +1,7 @@
 import "./models.tsp";
 
+using A2AModel;
+
 // JSON-RPC 2.0 specification models
 model JsonRpcRequest<T> {
   jsonrpc: "2.0";
@@ -27,34 +29,56 @@ model JsonRpcNotification<T> {
   params?: T;
 }
 
-// JSON-RPC method parameter models
-model GetPersonParams {
+// A2A JSON-RPC method parameter models
+model MessageSendParams {
+  message: Message;
+  configuration?: MessageSendConfiguration;
+  metadata?: Record<unknown>;
+}
+
+model MessageStreamParams {
+  message: Message;
+  configuration?: MessageSendConfiguration;
+  metadata?: Record<unknown>;
+}
+
+model TaskGetParams {
+  id: string;
+  history_length?: int32;
+}
+
+model TaskCancelParams {
   id: string;
 }
 
-model ListPersonsParams {
-  pageSize?: int32;
-  pageToken?: string;
-}
-
-model CreatePersonParams {
-  person: Person;
-}
-
-model UpdatePersonParams {
-  person: Person;
-}
-
-model DeletePersonParams {
+model TaskResubscribeParams {
   id: string;
 }
 
-// JSON-RPC response models
-model ListPersonsResult {
-  persons: Person[];
-  nextPageToken?: string;
+model TaskListParams {
+  context_id?: string;
+  status?: TaskState;
+  page_size?: int32 = 50;
+  page_token?: string;
+  history_length?: int32 = 0;
+  last_updated_after?: utcDateTime;
+  include_artifacts?: boolean = false;
 }
 
-model DeletePersonResult {
-  success: boolean;
+// A2A JSON-RPC result models
+model MessageSendResult {
+  task?: Task;
+  message?: Message;
+}
+
+model TaskListResult extends TaskListResponse {
+  // Extends the shared TaskListResponse from models.tsp
+}
+
+// Streaming response for JSON-RPC (SSE)
+model StreamResult {
+  task?: Task;
+  message?: Message;
+  status_update?: TaskStatusUpdateEvent;
+  artifact_update?: TaskArtifactUpdateEvent;
 }

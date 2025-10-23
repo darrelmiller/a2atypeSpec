@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
-# TypeSpec Multi-Protocol Build Script
-# Builds REST API (OpenAPI), gRPC (Protobuf), and JSON-RPC (JSON Schema) from shared models
+# A2A Protocol Multi-Transport Build Script
+# Builds REST API (OpenAPI), gRPC (Protobuf), and JSON-RPC (JSON Schema) from A2A protocol models
 
 param(
     [switch]$Clean,
@@ -8,7 +8,7 @@ param(
 )
 
 if ($Help) {
-    Write-Host "TypeSpec Multi-Protocol Build Script" -ForegroundColor Green
+    Write-Host "A2A Protocol Multi-Transport Build Script" -ForegroundColor Green
     Write-Host ""
     Write-Host "Usage: .\build.ps1 [-Clean] [-Help]" -ForegroundColor Yellow
     Write-Host ""
@@ -17,15 +17,15 @@ if ($Help) {
     Write-Host "  -Help     Show this help message"
     Write-Host ""
     Write-Host "Output:" -ForegroundColor Yellow
-    Write-Host "  ./dist/rest/         REST API OpenAPI specification"
-    Write-Host "  ./dist/grpc/         gRPC Protobuf files"
-    Write-Host "  ./dist/jsonrpc/      JSON-RPC JSON Schema bundle"
+    Write-Host "  ./outputs/rest/      A2A REST API OpenAPI specification"
+    Write-Host "  ./outputs/grpc/      A2A gRPC Protobuf files"
+    Write-Host "  ./outputs/jsonrpc/   A2A JSON-RPC JSON Schema bundle"
     Write-Host ""
     exit 0
 }
 
-Write-Host "🚀 TypeSpec Multi-Protocol Build Script" -ForegroundColor Green
-Write-Host "==========================================" -ForegroundColor Green
+Write-Host "🚀 A2A Protocol Multi-Transport Build Script" -ForegroundColor Green
+Write-Host "==============================================" -ForegroundColor Green
 
 # Function to check if a command exists
 function Test-Command($command) {
@@ -43,75 +43,75 @@ if (-not (Test-Command "tsp")) {
 # Clean output directories if requested
 if ($Clean) {
     Write-Host "🧹 Cleaning output directories..." -ForegroundColor Yellow
-    if (Test-Path "./dist") {
-        Remove-Item -Recurse -Force "./dist"
+    if (Test-Path "./outputs") {
+        Remove-Item -Recurse -Force "./outputs"
     }
     Write-Host "✅ Output directories cleaned" -ForegroundColor Green
 }
 
 # Create output directories
 Write-Host "📁 Creating output directories..." -ForegroundColor Yellow
-New-Item -ItemType Directory -Force -Path "./dist/rest" | Out-Null
-New-Item -ItemType Directory -Force -Path "./dist/grpc" | Out-Null
-New-Item -ItemType Directory -Force -Path "./dist/jsonrpc" | Out-Null
+New-Item -ItemType Directory -Force -Path "./outputs/rest" | Out-Null
+New-Item -ItemType Directory -Force -Path "./outputs/grpc" | Out-Null
+New-Item -ItemType Directory -Force -Path "./outputs/jsonrpc" | Out-Null
 
 $buildSuccess = $true
 $startTime = Get-Date
 
-# Build 1: REST API (OpenAPI)
+# Build 1: A2A REST API (OpenAPI)
 Write-Host ""
-Write-Host "🔨 Building REST API (OpenAPI)..." -ForegroundColor Cyan
+Write-Host "🔨 Building A2A REST API (OpenAPI)..." -ForegroundColor Cyan
 Write-Host "   Source: main.tsp" -ForegroundColor Gray
-Write-Host "   Output: ./dist/rest/" -ForegroundColor Gray
+Write-Host "   Output: ./outputs/rest/" -ForegroundColor Gray
 
 try {
-    tsp compile main.tsp --config tspconfig.yaml --output-dir ./dist/rest
+    tsp compile main.tsp --config tspconfig.yaml
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "✅ REST API build successful" -ForegroundColor Green
+        Write-Host "✅ A2A REST API build successful" -ForegroundColor Green
     } else {
-        Write-Host "❌ REST API build failed" -ForegroundColor Red
+        Write-Host "❌ A2A REST API build failed" -ForegroundColor Red
         $buildSuccess = $false
     }
 } catch {
-    Write-Host "❌ REST API build failed: $_" -ForegroundColor Red
+    Write-Host "❌ A2A REST API build failed: $_" -ForegroundColor Red
     $buildSuccess = $false
 }
 
-# Build 2: gRPC (Protobuf)
+# Build 2: A2A gRPC (Protobuf)
 Write-Host ""
-Write-Host "🔨 Building gRPC Service (Protobuf)..." -ForegroundColor Cyan
+Write-Host "🔨 Building A2A gRPC Service (Protobuf)..." -ForegroundColor Cyan
 Write-Host "   Source: grpc.tsp" -ForegroundColor Gray
-Write-Host "   Output: ./dist/grpc/" -ForegroundColor Gray
+Write-Host "   Output: ./outputs/grpc/" -ForegroundColor Gray
 
 try {
-    tsp compile grpc.tsp --emit @typespec/protobuf --output-dir ./dist/grpc
+    tsp compile grpc.tsp --config tspconfig.grpc.yaml
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "✅ gRPC build successful" -ForegroundColor Green
+        Write-Host "✅ A2A gRPC build successful" -ForegroundColor Green
     } else {
-        Write-Host "❌ gRPC build failed" -ForegroundColor Red
+        Write-Host "❌ A2A gRPC build failed" -ForegroundColor Red
         $buildSuccess = $false
     }
 } catch {
-    Write-Host "❌ gRPC build failed: $_" -ForegroundColor Red
+    Write-Host "❌ A2A gRPC build failed: $_" -ForegroundColor Red
     $buildSuccess = $false
 }
 
-# Build 3: JSON-RPC (JSON Schema)
+# Build 3: A2A JSON-RPC (JSON Schema)
 Write-Host ""
-Write-Host "🔨 Building JSON-RPC Service (JSON Schema)..." -ForegroundColor Cyan
+Write-Host "🔨 Building A2A JSON-RPC Service (JSON Schema)..." -ForegroundColor Cyan
 Write-Host "   Source: jsonRpc.tsp" -ForegroundColor Gray
-Write-Host "   Output: ./dist/jsonrpc/" -ForegroundColor Gray
+Write-Host "   Output: ./outputs/jsonrpc/" -ForegroundColor Gray
 
 try {
-    tsp compile jsonRpc.tsp --config tspconfig.jsonrpc.yaml --output-dir ./dist/jsonrpc
+    tsp compile jsonRpc.tsp --config tspconfig.jsonrpc.yaml
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "✅ JSON-RPC build successful" -ForegroundColor Green
+        Write-Host "✅ A2A JSON-RPC build successful" -ForegroundColor Green
     } else {
-        Write-Host "❌ JSON-RPC build failed" -ForegroundColor Red
+        Write-Host "❌ A2A JSON-RPC build failed" -ForegroundColor Red
         $buildSuccess = $false
     }
 } catch {
-    Write-Host "❌ JSON-RPC build failed: $_" -ForegroundColor Red
+    Write-Host "❌ A2A JSON-RPC build failed: $_" -ForegroundColor Red
     $buildSuccess = $false
 }
 
@@ -125,25 +125,28 @@ Write-Host "================" -ForegroundColor Green
 Write-Host "Duration: $($duration.TotalSeconds.ToString('F2')) seconds" -ForegroundColor Gray
 
 if ($buildSuccess) {
-    Write-Host "🎉 All builds completed successfully!" -ForegroundColor Green
+    Write-Host "🎉 All A2A protocol builds completed successfully!" -ForegroundColor Green
     Write-Host ""
-    Write-Host "Generated outputs:" -ForegroundColor Yellow
+    Write-Host "Generated A2A protocol outputs:" -ForegroundColor Yellow
     
     # Check and list generated files
-    if (Test-Path "./dist/rest/@typespec/openapi3/rest-api.yaml") {
-        Write-Host "  📄 REST API: ./dist/rest/@typespec/openapi3/rest-api.yaml" -ForegroundColor Gray
+    if (Test-Path "./outputs/rest/a2a-rest-api.yaml") {
+        Write-Host "  📄 A2A REST API: ./outputs/rest/a2a-rest-api.yaml" -ForegroundColor Gray
     }
     
-    if (Test-Path "./dist/grpc/@typespec/protobuf/person/v1.proto") {
-        Write-Host "  📄 gRPC Proto: ./dist/grpc/@typespec/protobuf/person/v1.proto" -ForegroundColor Gray
+    if (Test-Path "./outputs/grpc/a2a/v1.proto") {
+        Write-Host "  📄 A2A gRPC Proto: ./outputs/grpc/a2a/v1.proto" -ForegroundColor Gray
     }
     
-    if (Test-Path "./dist/jsonrpc/@typespec/json-schema/jsonrpc-schemas.json") {
-        Write-Host "  📄 JSON-RPC Schema: ./dist/jsonrpc/@typespec/json-schema/jsonrpc-schemas.json" -ForegroundColor Gray
+    if (Test-Path "./outputs/jsonrpc/a2a-jsonrpc-schemas.json") {
+        Write-Host "  📄 A2A JSON-RPC Schema: ./outputs/jsonrpc/a2a-jsonrpc-schemas.json" -ForegroundColor Gray
     }
     
     Write-Host ""
-    Write-Host "🚀 Ready to use your multi-protocol API!" -ForegroundColor Green
+    Write-Host "🤖 A2A Protocol Implementation Ready!" -ForegroundColor Green
+    Write-Host "   REST API:   HTTP/REST transport with OpenAPI spec" -ForegroundColor Gray
+    Write-Host "   gRPC:       High-performance binary transport" -ForegroundColor Gray
+    Write-Host "   JSON-RPC:   Lightweight RPC over HTTP" -ForegroundColor Gray
 } else {
     Write-Host "💥 Some builds failed. Check the errors above." -ForegroundColor Red
     exit 1

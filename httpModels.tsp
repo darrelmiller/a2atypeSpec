@@ -1,21 +1,76 @@
+import "@typespec/http";
 import "./models.tsp";
 
-// HTTP/REST API specific request/response models
+// HTTP/REST API specific request/response models for A2A protocol
 
-model GetPersonRequest {
+using TypeSpec.Http;
+using A2AModel;
+
+// Send Message Operation
+model SendMessageRequest {
+  message: Message;
+  configuration?: MessageSendConfiguration;
+  metadata?: Record<unknown>;
+}
+
+model SendMessageResponse {
+  task?: Task;
+  message?: Message;
+}
+
+// Task Operations
+model GetTaskRequest {
+  @path
+  id: string;
+  
+  @query
+  history_length?: int32;
+}
+
+model CancelTaskRequest {
+  @path
   id: string;
 }
 
-model ListPersonsRequest {
-  pageSize?: int32;
-  pageToken?: string;
+// Task List Operation
+model ListTasksRequest {
+  @query
+  context_id?: string;
+  
+  @query
+  status?: TaskState;
+  
+  @query
+  page_size?: int32 = 50;
+  
+  @query
+  page_token?: string;
+  
+  @query
+  history_length?: int32 = 0;
+  
+  @query
+  last_updated_after?: utcDateTime;
+  
+  @query
+  include_artifacts?: boolean = false;
 }
 
-model ListPersonsResponse {
-  persons: Person[];
-  nextPageToken?: string;
+// Streaming Events for SSE
+model StreamingTaskResponse {
+  task?: Task;
+  message?: Message;
+  status_update?: TaskStatusUpdateEvent;
+  artifact_update?: TaskArtifactUpdateEvent;
 }
 
-model DeletePersonResponse {
-  success: boolean;
+// Error Response Model
+model A2AError {
+  code: string;
+  message: string;
+  details?: Record<unknown>;
+}
+
+model ErrorResponse {
+  error: A2AError;
 }

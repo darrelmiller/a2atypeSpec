@@ -2,4 +2,5 @@ emit:
   - "@typespec/openapi3"
 options:
   "@typespec/openapi3":
-    output-file: "rest-api.yaml"
+    output-file: "a2a-rest-api.yaml"
+    emitter-output-dir: "{project-root}/outputs/rest"

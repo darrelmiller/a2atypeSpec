@@ -70,7 +70,7 @@ paths:
           in: query
           required: false
           schema:
-            $ref: '#/components/schemas/A2AModel.TaskState'
+            $ref: '#/components/schemas/A2AEnums.TaskState'
           explode: false
         - name: page_size
           in: query
@@ -178,6 +178,23 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    A2AEnums.Role:
+      type: string
+      enum:
+        - user
+        - agent
+    A2AEnums.TaskState:
+      type: string
+      enum:
+        - UNSPECIFIED
+        - SUBMITTED
+        - WORKING
+        - COMPLETED
+        - FAILED
+        - CANCELLED
+        - INPUT_REQUIRED
+        - REJECTED
+        - AUTH_REQUIRED
     A2AError:
       type: object
       required:
@@ -321,8 +338,7 @@ components:
           items:
             $ref: '#/components/schemas/A2AModel.Part'
         metadata:
-          type: object
-          additionalProperties: {}
+          type: string
         extensions:
           type: array
           items:
@@ -330,27 +346,15 @@ components:
     A2AModel.DataPart:
       type: object
       required:
-        - type
         - data
       properties:
-        type:
-          type: string
-          enum:
-            - data
         data:
-          type: object
-          additionalProperties: {}
-      allOf:
-        - $ref: '#/components/schemas/A2AModel.Part'
+          type: string
+        metadata:
+          type: string
     A2AModel.FilePart:
       type: object
-      required:
-        - type
       properties:
-        type:
-          type: string
-          enum:
-            - file
         file_with_uri:
           type: string
         file_with_bytes:
@@ -360,8 +364,8 @@ components:
           type: string
         name:
           type: string
-      allOf:
-        - $ref: '#/components/schemas/A2AModel.Part'
+        metadata:
+          type: string
     A2AModel.Message:
       type: object
       required:
@@ -379,14 +383,13 @@ components:
           type: string
           pattern: ^[a-fA-F0-9-]+$
         role:
-          $ref: '#/components/schemas/A2AModel.Role'
+          $ref: '#/components/schemas/A2AEnums.Role'
         parts:
           type: array
           items:
             $ref: '#/components/schemas/A2AModel.Part'
         metadata:
-          type: object
-          additionalProperties: {}
+          type: string
         extensions:
           type: array
           items:
@@ -409,25 +412,13 @@ components:
           type: boolean
     A2AModel.Part:
       type: object
-      required:
-        - type
       properties:
-        type:
-          type: string
-        metadata:
-          type: object
-          additionalProperties: {}
-      discriminator:
-        propertyName: type
-        mapping:
-          text: '#/components/schemas/A2AModel.TextPart'
-          file: '#/components/schemas/A2AModel.FilePart'
-          data: '#/components/schemas/A2AModel.DataPart'
-    A2AModel.Role:
-      type: string
-      enum:
-        - user
-        - agent
+        text:
+          $ref: '#/components/schemas/A2AModel.TextPart'
+        file:
+          $ref: '#/components/schemas/A2AModel.FilePart'
+        data:
+          $ref: '#/components/schemas/A2AModel.DataPart'
     A2AModel.Task:
       type: object
       required:
@@ -452,8 +443,7 @@ components:
           items:
             $ref: '#/components/schemas/A2AModel.Message'
         metadata:
-          type: object
-          additionalProperties: {}
+          type: string
     A2AModel.TaskArtifactUpdateEvent:
       type: object
       required:
@@ -476,8 +466,7 @@ components:
         last_chunk:
           type: boolean
         metadata:
-          type: object
-          additionalProperties: {}
+          type: string
     A2AModel.TaskListResponse:
       type: object
       required:
@@ -492,30 +481,17 @@ components:
         total_size:
           type: integer
           format: int32
-    A2AModel.TaskState:
-      type: string
-      enum:
-        - UNSPECIFIED
-        - SUBMITTED
-        - WORKING
-        - COMPLETED
-        - FAILED
-        - CANCELLED
-        - INPUT_REQUIRED
-        - REJECTED
-        - AUTH_REQUIRED
     A2AModel.TaskStatus:
       type: object
       required:
         - state
       properties:
         state:
-          $ref: '#/components/schemas/A2AModel.TaskState'
+          $ref: '#/components/schemas/A2AEnums.TaskState'
         update:
           $ref: '#/components/schemas/A2AModel.Message'
         timestamp:
           type: string
-          format: date-time
     A2AModel.TaskStatusUpdateEvent:
       type: object
       required:
@@ -535,22 +511,16 @@ components:
         final:
           type: boolean
         metadata:
-          type: object
-          additionalProperties: {}
+          type: string
     A2AModel.TextPart:
       type: object
       required:
-        - type
         - text
       properties:
-        type:
-          type: string
-          enum:
-            - text
         text:
           type: string
-      allOf:
-        - $ref: '#/components/schemas/A2AModel.Part'
+        metadata:
+          type: string
     ErrorResponse:
       type: object
       required:

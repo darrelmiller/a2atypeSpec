@@ -31,7 +31,7 @@
                     }
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 }
             },
             "required": [
@@ -52,8 +52,7 @@
                     "$ref": "Message.json"
                 },
                 "timestamp": {
-                    "type": "string",
-                    "format": "date-time"
+                    "type": "string"
                 }
             },
             "required": [
@@ -103,7 +102,7 @@
                     }
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 },
                 "extensions": {
                     "type": "array",
@@ -138,23 +137,71 @@
             "$id": "Part.json",
             "type": "object",
             "properties": {
-                "type": {
+                "text": {
+                    "$ref": "TextPart.json"
+                },
+                "file": {
+                    "$ref": "FilePart.json"
+                },
+                "data": {
+                    "$ref": "DataPart.json"
+                }
+            }
+        },
+        "TextPart": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "TextPart.json",
+            "type": "object",
+            "properties": {
+                "text": {
                     "type": "string"
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 }
             },
             "required": [
-                "type"
+                "text"
             ]
         },
-        "RecordUnknown": {
+        "FilePart": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "RecordUnknown.json",
+            "$id": "FilePart.json",
             "type": "object",
-            "properties": {},
-            "unevaluatedProperties": {}
+            "properties": {
+                "file_with_uri": {
+                    "type": "string"
+                },
+                "file_with_bytes": {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                },
+                "mime_type": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "string"
+                }
+            }
+        },
+        "DataPart": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "DataPart.json",
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "data"
+            ]
         },
         "Artifact": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -178,7 +225,7 @@
                     }
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 },
                 "extensions": {
                     "type": "array",
@@ -213,7 +260,7 @@
                     "type": "boolean"
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 }
             },
             "required": [
@@ -246,7 +293,7 @@
                     "type": "boolean"
                 },
                 "metadata": {
-                    "$ref": "RecordUnknown.json"
+                    "type": "string"
                 }
             },
             "required": [
@@ -255,84 +302,6 @@
                 "artifact",
                 "append",
                 "last_chunk"
-            ]
-        },
-        "TextPart": {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "TextPart.json",
-            "type": "object",
-            "properties": {
-                "type": {
-                    "type": "string",
-                    "const": "text"
-                },
-                "text": {
-                    "type": "string"
-                }
-            },
-            "required": [
-                "type",
-                "text"
-            ],
-            "allOf": [
-                {
-                    "$ref": "Part.json"
-                }
-            ]
-        },
-        "FilePart": {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "FilePart.json",
-            "type": "object",
-            "properties": {
-                "type": {
-                    "type": "string",
-                    "const": "file"
-                },
-                "file_with_uri": {
-                    "type": "string"
-                },
-                "file_with_bytes": {
-                    "type": "string",
-                    "contentEncoding": "base64"
-                },
-                "mime_type": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            },
-            "required": [
-                "type"
-            ],
-            "allOf": [
-                {
-                    "$ref": "Part.json"
-                }
-            ]
-        },
-        "DataPart": {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": "DataPart.json",
-            "type": "object",
-            "properties": {
-                "type": {
-                    "type": "string",
-                    "const": "data"
-                },
-                "data": {
-                    "$ref": "RecordUnknown.json"
-                }
-            },
-            "required": [
-                "type",
-                "data"
-            ],
-            "allOf": [
-                {
-                    "$ref": "Part.json"
-                }
             ]
         },
         "MessageSendConfiguration": {
@@ -557,8 +526,7 @@
                     "default": 0
                 },
                 "last_updated_after": {
-                    "type": "string",
-                    "format": "date-time"
+                    "type": "string"
                 },
                 "include_artifacts": {
                     "type": "boolean",
@@ -647,6 +615,13 @@
             "required": [
                 "message"
             ]
+        },
+        "RecordUnknown": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "RecordUnknown.json",
+            "type": "object",
+            "properties": {},
+            "unevaluatedProperties": {}
         },
         "MessageStreamParams": {
             "$schema": "https://json-schema.org/draft/2020-12/schema",

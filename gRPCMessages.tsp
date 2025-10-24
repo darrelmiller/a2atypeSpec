@@ -1,6 +1,10 @@
 import "@typespec/protobuf";
-
+import "./models.tsp";
+import "./protoEnums.tsp";
+  
 using TypeSpec.Protobuf;
+using A2AModel;
+using A2AEnums;
 
 // This file extends the A2AProtobuf namespace with gRPC-specific request/response messages
 // Import this file from grpc.tsp after the core models are defined
@@ -31,7 +35,7 @@ namespace A2AProtobuf {
   @message
   model ListTasksRequest {
     @field(1) context_id?: string;
-    @field(2) status?: TaskState;
+    @field(2) status?: A2AEnums.TaskState;
     @field(3) page_size?: int32;
     @field(4) page_token?: string;
     @field(5) history_length?: int32;

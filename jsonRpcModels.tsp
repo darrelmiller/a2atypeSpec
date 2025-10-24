@@ -1,6 +1,8 @@
 import "./models.tsp";
+import "./jsonEnums.tsp";
 
 using A2AModel;
+using A2AEnums;
 
 // JSON-RPC 2.0 specification models
 model JsonRpcRequest<T> {
@@ -57,7 +59,7 @@ model TaskResubscribeParams {
 
 model TaskListParams {
   context_id?: string;
-  status?: TaskState;
+  status?: A2AEnums.TaskState;
   page_size?: int32 = 50;
   page_token?: string;
   history_length?: int32 = 0;

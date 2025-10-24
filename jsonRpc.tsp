@@ -1,9 +1,11 @@
 import "@typespec/http";
 import "./models.tsp";
 import "./jsonRpcModels.tsp";
+import "./jsonEnums.tsp";
 
 using TypeSpec.Http;
 using A2AModel;
+using A2AEnums;
 
 // A2A JSON-RPC service namespace
 @service

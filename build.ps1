@@ -61,11 +61,11 @@ $startTime = Get-Date
 # Build 1: A2A REST API (OpenAPI)
 Write-Host ""
 Write-Host "🔨 Building A2A REST API (OpenAPI)..." -ForegroundColor Cyan
-Write-Host "   Source: main.tsp" -ForegroundColor Gray
+Write-Host "   Source: main.tsp (with jsonEnums.tsp)" -ForegroundColor Gray
 Write-Host "   Output: ./outputs/rest/" -ForegroundColor Gray
 
 try {
-    tsp compile main.tsp --config tspconfig.yaml
+    tsp compile main.tsp --import ./jsonEnums.tsp --config tspconfig.yaml
     if ($LASTEXITCODE -eq 0) {
         Write-Host "✅ A2A REST API build successful" -ForegroundColor Green
     } else {
@@ -80,11 +80,11 @@ try {
 # Build 2: A2A gRPC (Protobuf)
 Write-Host ""
 Write-Host "🔨 Building A2A gRPC Service (Protobuf)..." -ForegroundColor Cyan
-Write-Host "   Source: grpc.tsp" -ForegroundColor Gray
+Write-Host "   Source: grpc.tsp (with protoEnums.tsp)" -ForegroundColor Gray
 Write-Host "   Output: ./outputs/grpc/" -ForegroundColor Gray
 
 try {
-    tsp compile grpc.tsp --config tspconfig.grpc.yaml
+    tsp compile grpc.tsp --import ./protoEnums.tsp --config tspconfig.grpc.yaml
     if ($LASTEXITCODE -eq 0) {
         Write-Host "✅ A2A gRPC build successful" -ForegroundColor Green
     } else {
@@ -99,11 +99,11 @@ try {
 # Build 3: A2A JSON-RPC (JSON Schema)
 Write-Host ""
 Write-Host "🔨 Building A2A JSON-RPC Service (JSON Schema)..." -ForegroundColor Cyan
-Write-Host "   Source: jsonRpc.tsp" -ForegroundColor Gray
+Write-Host "   Source: jsonRpc.tsp (with jsonEnums.tsp)" -ForegroundColor Gray
 Write-Host "   Output: ./outputs/jsonrpc/" -ForegroundColor Gray
 
 try {
-    tsp compile jsonRpc.tsp --config tspconfig.jsonrpc.yaml
+    tsp compile jsonRpc.tsp --import ./jsonEnums.tsp --config tspconfig.jsonrpc.yaml
     if ($LASTEXITCODE -eq 0) {
         Write-Host "✅ A2A JSON-RPC build successful" -ForegroundColor Green
     } else {

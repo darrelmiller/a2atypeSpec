@@ -1,9 +1,11 @@
 import "@typespec/http";
 import "./models.tsp";
 import "./httpModels.tsp";
+import "./jsonEnums.tsp";
 
 using TypeSpec.Http;
 using A2AModel;
+using A2AEnums;
 
 // A2A Agent API Service
 // Implements the A2A Protocol for HTTP/REST transport

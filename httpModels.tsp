@@ -1,10 +1,12 @@
 import "@typespec/http";
 import "./models.tsp";
+import "./jsonEnums.tsp";
 
 // HTTP/REST API specific request/response models for A2A protocol
 
 using TypeSpec.Http;
 using A2AModel;
+using A2AEnums;
 
 // Send Message Operation
 model SendMessageRequest {
@@ -38,7 +40,7 @@ model ListTasksRequest {
   context_id?: string;
   
   @query
-  status?: TaskState;
+  status?: A2AEnums.TaskState;
   
   @query
   page_size?: int32 = 50;
